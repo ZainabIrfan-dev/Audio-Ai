@@ -3,24 +3,20 @@
 import { useMemo, useState } from "react";
 import { Sidebar, Topbar } from "@/components/dashboard";
 import { ToolCard } from "@/components/tools/ToolCard";
-import {
-  AUDIO_TOOLS,
-  TOOL_CATEGORIES,
-  type ToolCategory,
-} from "@/components/tools/tool-data";
+import { AUDIO_TOOLS, type ToolCategory } from "@/components/tools/tool-data";
 
 /**
  * The in-app tools index.
  *
  * Before this existed, both the sidebar's "Tools" link and the dashboard's
- * "Browse the toolkit" link pointed at "/" — the marketing landing
+ * "Browse the toolkit" link pointed at "/#tools" — the marketing landing
  * page's anchor section. That took a signed-in user out of the dashboard
  * shell entirely. This page reuses the same AUDIO_TOOLS data and ToolCard
  * used there, but renders inside the authenticated Sidebar/Topbar shell so
  * "Tools" behaves like every other dashboard section instead of an exit.
  */
 
-const CATEGORY_TABS = ["All", ...TOOL_CATEGORIES] as const;
+const CATEGORY_TABS = ["All", "AI", "Audio", "Video", "Other"] as const;
 type CategoryTab = (typeof CATEGORY_TABS)[number];
 
 export default function ToolsPage() {
@@ -67,7 +63,7 @@ export default function ToolsPage() {
       <div className="relative flex min-w-0 flex-1 flex-col">
         <Topbar
           title="Tools"
-          subtitle="Audio AI / Tools"
+          subtitle="Audio Studio / Tools"
           searchPlaceholder="Search tools..."
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}

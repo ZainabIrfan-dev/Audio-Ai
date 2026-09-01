@@ -31,10 +31,15 @@ const CATEGORY_STYLES: Record<
     hover: "hover:border-iris/45",
     label: "text-iris",
   },
-  Utilities: {
-    tile: "border-teal/25 bg-teal/10 text-teal",
-    hover: "hover:border-teal/45",
-    label: "text-teal",
+  Other: {
+    tile: "border-slate/25 bg-slate/10 text-slate",
+    hover: "hover:border-slate/45",
+    label: "text-slate",
+  },
+  AI: {
+    tile: "border-cyan/25 bg-cyan/10 text-cyan",
+    hover: "hover:border-cyan/45",
+    label: "text-cyan",
   },
 };
 

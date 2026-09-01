@@ -1,26 +1,24 @@
 import {
+  AudioLines,
   AudioWaveform,
-  BarChart3,
-  BellRing,
-  CirclePlay,
-  Clapperboard,
-  Crop,
-  Eraser,
-  FileSearch,
-  Film,
+  Combine,
+  FileAudio,
+  FileVideo,
   Gauge,
-  Layers,
-  Minimize2,
-  MonitorPlay,
-  Music4,
-  RefreshCw,
-  Repeat,
-  Rewind,
-  Split,
-  Sunrise,
+  Headphones,
+  History,
+  Info,
+  Music2,
+  Scissors,
+  Sparkles,
+  Timer,
+  Type,
+  Volume2,
+  Wand2,
+  Waves,
 } from "lucide-react";
 
-export type ToolCategory = "Audio" | "Video" | "Utilities";
+export type ToolCategory = "Audio" | "Video" | "Other" | "AI";
 
 export type ToolVisual =
   | "waveform"
@@ -43,39 +41,44 @@ export interface AudioTool {
   description: string;
   category: ToolCategory;
   href: string;
-  icon: typeof AudioWaveform;
+  icon: typeof AudioLines;
   visual: ToolVisual;
   featured?: boolean;
   badge?: string;
   keywords?: string[];
 }
 
-/**
- * The toolkit, in the order it is presented.
- *
- * Names are verb-first — "Trim Audio", not "Audio Trimmer". The list is the
- * first thing on the site now that the marketing landing page is gone, so a
- * visitor is scanning for the ACTION they came to perform. A column of nouns
- * all ending in "-er" makes them read the whole card to find it.
- *
- * Descriptions are one line and say what the tool does, in the same plain
- * register throughout. An earlier pass wrote them as asides — "no chipmunk
- * voices", "without wrecking the sound" — which read as nineteen different
- * voices rather than one product. The card clamps to two lines at narrow
- * widths, so anything past roughly 60 characters risks being cut.
- *
- * Every icon in the list is distinct. Four tools previously shared FileVideo
- * and two shared Music2, which defeated the point of having an icon at all —
- * at a glance the video block was one repeated glyph.
- */
 export const AUDIO_TOOLS: AudioTool[] = [
-  // ---------------------------------------------------------------- Audio
   {
-    name: "Trim Audio",
-    description: "Keep the exact section you need and remove the rest.",
+    name: "AI Audio Enhancer",
+    description: "Remove noise, reduce echo, and restore voice clarity with AI.",
+    category: "AI",
+    href: "/audiotools/enhancer",
+    icon: Wand2,
+    visual: "waveform",
+    featured: true,
+    badge: "AI",
+    keywords: ["ai", "enhance", "noise", "clarity", "clean", "audio", "voice"],
+  },
+
+  {
+    name: "AI Subtitle Generator",
+    description: "Transcribe audio and video into accurate, editable subtitles.",
+    category: "AI",
+    href: "/audiotools/subtitle-generator",
+    icon: Type,
+    visual: "waveform",
+    featured: true,
+    badge: "AI",
+    keywords: ["ai", "subtitles", "captions", "transcript", "srt", "vtt", "speech to text"],
+  },
+
+  {
+    name: "Audio Trimmer",
+    description: "Cut your audio precisely and keep only what you need.",
     category: "Audio",
     href: "/audiotools/trimmer",
-    icon: Crop,
+    icon: Scissors,
     visual: "waveform",
     featured: true,
     badge: "Most used",
@@ -83,192 +86,187 @@ export const AUDIO_TOOLS: AudioTool[] = [
   },
 
   {
-    name: "Split Audio",
-    description: "Divide one long file into separate parts.",
+    name: "Audio Splitter",
+    description: "Split one audio file into multiple parts.",
     category: "Audio",
     href: "/audiotools/splitter",
-    icon: Split,
+    icon: AudioWaveform,
     visual: "split",
     featured: true,
-    keywords: ["split", "divide", "audio", "parts", "sections"],
+    keywords: ["split", "divide", "audio", "parts"],
   },
 
   {
-    name: "Merge Audio",
-    description: "Combine several tracks into one continuous file.",
+    name: "Audio Merger",
+    description: "Merge multiple audio files into one seamless track.",
     category: "Audio",
     href: "/audiotools/merger",
-    icon: Layers,
+    icon: Combine,
     visual: "merge",
     featured: true,
     keywords: ["merge", "combine", "join", "audio", "tracks"],
   },
 
   {
-    name: "Convert Audio",
-    description: "Move between MP3, WAV, FLAC, AAC and more.",
+    name: "Audio Converter",
+    description: "Convert audio files between different formats.",
     category: "Audio",
     href: "/audiotools/converter",
-    icon: Repeat,
+    icon: FileAudio,
     visual: "convert",
     featured: true,
     keywords: ["convert", "conversion", "mp3", "wav", "aac", "flac", "ogg"],
   },
 
   {
-    name: "Compress Audio",
-    description: "Reduce file size while preserving quality.",
+    name: "Audio Compressor",
+    description: "Reduce file size while maintaining good quality.",
     category: "Audio",
     href: "/audiotools/compressor",
-    icon: Minimize2,
+    icon: Gauge,
     visual: "bars",
-    keywords: ["compress", "compression", "size", "audio", "quality", "bitrate"],
+    keywords: ["compress", "compression", "size", "audio", "quality"],
   },
 
   {
-    name: "Normalize Volume",
-    description: "Balance loudness for a consistent listening level.",
+    name: "Volume Normalizer",
+    description: "Balance volume for a more consistent sound.",
     category: "Audio",
     href: "/audiotools/volume-normalizer",
-    icon: BarChart3,
+    icon: Volume2,
     visual: "waveform",
-    keywords: ["volume", "normalize", "loudness", "audio", "sound", "gain"],
+    keywords: ["volume", "normalize", "loudness", "audio", "sound"],
   },
 
   {
-    name: "Fade In & Out",
-    description: "Add a smooth fade to the start and end of a track.",
+    name: "Fade In / Out",
+    description: "Add smooth fade effects to your audio.",
     category: "Audio",
     href: "/audiotools/fade",
-    icon: Sunrise,
+    icon: Waves,
     visual: "fade",
     keywords: ["fade", "fade in", "fade out", "audio", "effect"],
   },
 
   {
-    name: "Change Speed",
-    description: "Adjust playback speed without distorting the pitch.",
+    name: "Speed Changer",
+    description: "Change playback speed of your audio.",
     category: "Audio",
     href: "/audiotools/speed",
-    icon: Gauge,
+    icon: Timer,
     visual: "speed",
     keywords: ["speed", "tempo", "faster", "slower", "audio"],
   },
 
   {
-    name: "Change Pitch",
-    description: "Shift the key up or down without changing the tempo.",
+    name: "Pitch Changer",
+    description: "Change the pitch without affecting the tempo.",
     category: "Audio",
     href: "/audiotools/pitch",
-    icon: Music4,
+    icon: Music2,
     visual: "pitch",
-    keywords: ["pitch", "voice", "tone", "key", "audio", "music"],
+    keywords: ["pitch", "voice", "tone", "audio", "music"],
   },
 
   {
-    name: "Remove Silence",
-    description: "Detect and remove silent sections automatically.",
+    name: "Silence Remover",
+    description: "Remove unnecessary silent sections automatically.",
     category: "Audio",
     href: "/audiotools/silence-remover",
-    icon: Eraser,
+    icon: Sparkles,
     visual: "silence",
-    keywords: ["silence", "remove", "pause", "gap", "audio", "voice"],
+    keywords: ["silence", "remove", "pause", "audio", "voice"],
   },
 
-  // ---------------------------------------------------------------- Video
   {
-    name: "Extract Audio",
-    description: "Save the audio track from any video file.",
+    name: "Video to Audio",
+    description: "Extract audio from your video files.",
     category: "Video",
     href: "/videotools/video-to-audio",
-    icon: Clapperboard,
+    icon: FileVideo,
     visual: "video",
     featured: true,
     badge: "Popular",
-    keywords: ["video", "audio", "extract", "rip", "mp4", "mp3"],
+    keywords: ["video", "audio", "extract", "mp4", "mp3"],
   },
 
   {
-    name: "Trim Video",
-    description: "Cut your video down to the section you need.",
+    name: "Video Player",
+    description: "Play and preview your video files.",
     category: "Video",
-    href: "/videotools/video-trimmer",
-    icon: Film,
-    visual: "video",
-    keywords: ["video", "trim", "cut", "crop", "clip"],
+    href: "/videotools/video-player",
+    icon: FileVideo,
+    visual: "player",
+    keywords: ["video", "player", "preview", "play"],
   },
 
   {
-    name: "Convert Video",
-    description: "Switch between MP4, MOV, WEBM and more.",
+    name: "Video Converter",
+    description: "Convert video files between different formats.",
     category: "Video",
     href: "/videotools/video-converter",
-    icon: RefreshCw,
+    icon: FileVideo,
     visual: "convert",
     keywords: ["video", "convert", "mp4", "mov", "webm"],
   },
 
   {
-    name: "Play Video",
-    description: "Preview video files with full playback controls.",
+    name: "Video Trimmer",
+    description: "Trim your video and keep the best part.",
     category: "Video",
-    href: "/videotools/video-player",
-    icon: MonitorPlay,
+    href: "/videotools/video-trimmer",
+    icon: Scissors,
+    visual: "video",
+    keywords: ["video", "trim", "cut", "crop"],
+  },
+
+  {
+    name: "Audio Player",
+    description: "Play your audio with focused playback controls.",
+    category: "Other",
+    href: "/othertools/audio-player",
+    icon: Headphones,
     visual: "player",
-    keywords: ["video", "player", "preview", "play", "watch"],
+    keywords: ["audio", "player", "play", "preview"],
   },
 
-  // ------------------------------------------------------------ Utilities
   {
-    name: "View Waveform",
-    description: "Visualize a track before you edit it.",
-    category: "Utilities",
+    name: "Waveform Viewer",
+    description: "Visualize and analyze your audio.",
+    category: "Other",
     href: "/othertools/waveform-viewer",
-    icon: AudioWaveform,
+    icon: AudioLines,
     visual: "waveform",
-    keywords: ["waveform", "visualize", "analyze", "audio", "peaks"],
+    keywords: ["waveform", "visualize", "analyze", "audio"],
   },
 
   {
-    name: "Create Ringtone",
-    description: "Turn any track into a ringtone for your phone.",
-    category: "Utilities",
+    name: "Ringtone Maker",
+    description: "Create custom ringtones from your favorite audio.",
+    category: "Other",
     href: "/othertools/ringtone-maker",
-    icon: BellRing,
+    icon: Music2,
     visual: "ringtone",
-    keywords: ["ringtone", "mobile", "phone", "audio", "music", "alarm"],
+    keywords: ["ringtone", "mobile", "phone", "audio", "music"],
+  },
+
+  {
+    name: "File Information",
+    description: "View detailed information about your media files.",
+    category: "Other",
+    href: "/othertools/file-information",
+    icon: Info,
+    visual: "info",
+    keywords: ["file", "information", "metadata", "media", "details"],
   },
 
   {
     name: "Reverse Audio",
-    description: "Play and export a track in reverse.",
-    category: "Utilities",
+    description: "Play and export your audio tracks in reverse.",
+    category: "Other",
     href: "/othertools/reverse-audio",
-    icon: Rewind,
+    icon: History,
     visual: "reverse",
     keywords: ["reverse", "backward", "audio", "sound", "effect"],
   },
-
-  {
-    name: "Inspect File",
-    description: "View bitrate, codec, duration and metadata.",
-    category: "Utilities",
-    href: "/othertools/file-information",
-    icon: FileSearch,
-    visual: "info",
-    keywords: ["file", "information", "metadata", "media", "details", "codec"],
-  },
-
-  {
-    name: "Play Audio",
-    description: "Focused playback with precise scrubbing.",
-    category: "Utilities",
-    href: "/othertools/audio-player",
-    icon: CirclePlay,
-    visual: "player",
-    keywords: ["audio", "player", "play", "preview", "listen"],
-  },
 ];
-
-/** Tab / heading order. Declared once so every consumer agrees on it. */
-export const TOOL_CATEGORIES: ToolCategory[] = ["Audio", "Video", "Utilities"];
