@@ -1,5 +1,7 @@
 # Audio AI — Step 1
 
+A modern web-based audio editor with powerful audio, video and AI tools.
+
 This is **Step 1** of the Audio AI frontend build: project setup,
 design system, Navbar, and Hero.
 
