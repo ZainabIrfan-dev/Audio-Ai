@@ -1,0 +1,473 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /*
+   * ===================================================================
+   * AUDIO STUDIO 2.0 — COLOUR SYSTEM
+   * ===================================================================
+   *
+   * Every colour in the app resolves to one of the variables below.
+   *
+   * Two things changed from the previous system and both matter:
+   *
+   *   1. The brand accent is now a VARIABLE rather than a fixed hex, so the
+   *      one electric lime can be a deep olive-lime on paper and the
+   *      full-strength neon on ink. A single flat lime cannot do both: at
+   *      neon strength it sits near 1.4:1 on paper, and deepened enough to
+   *      read there it disappears into ink. Same class names, legible in
+   *      both.
+   *
+   *   2. `--primary`, `--accent`, `--ring` and friends now reference the
+   *      brand variables instead of restating them, so there is one place
+   *      to change the accent rather than fourteen.
+   *
+   * Values are bare HSL triplets (no hsl() wrapper) so Tailwind can append
+   * an alpha channel — `bg-amber/10`, `hsl(var(--brand) / 0.4)` in a canvas
+   * fillStyle, and so on.
+   */
+
+  :root {
+    color-scheme: light;
+
+    /* Brand — electric lime, deepened for legibility on light surfaces */
+    --brand: 74 93% 25%;
+    --brand-soft: 73 88% 31%;
+    --brand-strong: 76 94% 20%;
+    --brand-deep: 78 95% 15%;
+
+    /* Solid fills that carry white text (tool page buttons) */
+    --brand-fill: 75 92% 24%;
+    --brand-fill-strong: 77 94% 18%;
+
+    /* Secondary signal — success, "saved", meters */
+    --signal: 168 80% 26%;
+    --signal-soft: 166 62% 42%;
+    --signal-strong: 168 84% 21%;
+
+    /* Alert */
+    --alert: 356 70% 47%;
+    --alert-soft: 356 78% 60%;
+
+    /* Tertiary — used sparingly in gradients and category accents */
+    --iris: 194 92% 30%;
+    --iris-soft: 194 88% 42%;
+
+    /* Hairline used by the background grid */
+    --hairline: 232 20% 92%;
+
+    /* Semantic surface tokens */
+    --background: 240 20% 99%;
+    --foreground: 227 32% 8%;
+    --card: 0 0% 100%;
+    --card-foreground: 227 32% 8%;
+    --muted: 240 26% 95%;
+    --muted-foreground: 228 15% 39%;
+    --border: 232 25% 91%;
+    --input: 232 25% 91%;
+    --primary: var(--brand-fill);
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 26% 95%;
+    --secondary-foreground: 227 32% 8%;
+    --accent: var(--brand);
+    --accent-foreground: 0 0% 100%;
+    --destructive: var(--alert);
+    --destructive-foreground: 0 0% 100%;
+    --ring: var(--brand);
+
+    /* Elevation tint used by .surface-card */
+    --elevate: 227 32% 8%;
+  }
+
+  .dark {
+    color-scheme: dark;
+
+    /* Brand — the full-strength lime; carries ink-coloured text, never white. */
+    --brand: 74 100% 62%;
+    --brand-soft: 71 100% 74%;
+    --brand-strong: 76 94% 52%;
+    --brand-deep: 78 86% 34%;
+
+    --brand-fill: 74 96% 58%;
+    --brand-fill-strong: 75 92% 48%;
+
+    --signal: 165 72% 60%;
+    --signal-soft: 165 80% 74%;
+    --signal-strong: 165 68% 48%;
+
+    --alert: 356 96% 70%;
+    --alert-soft: 356 100% 80%;
+
+    --iris: 188 96% 62%;
+    --iris-soft: 188 100% 76%;
+
+    --hairline: 228 24% 14%;
+
+    --background: 230 30% 4%;
+    --foreground: 227 40% 93%;
+    --card: 226 29% 9%;
+    --card-foreground: 227 40% 93%;
+    --muted: 224 26% 12%;
+    --muted-foreground: 226 19% 65%;
+    --border: 226 23% 18%;
+    --input: 226 23% 18%;
+    --primary: var(--brand-fill);
+    --primary-foreground: 230 30% 4%;
+    --secondary: 224 26% 12%;
+    --secondary-foreground: 227 40% 93%;
+    --accent: var(--brand);
+    --accent-foreground: 230 30% 4%;
+    --destructive: var(--alert);
+    --destructive-foreground: 230 30% 4%;
+    --ring: var(--brand);
+
+    --elevate: 0 0% 0%;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  body {
+    @apply bg-paper text-graphite font-body antialiased dark:bg-ink dark:text-mist;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv02", "cv03", "cv04", "ss01";
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Numerals line up in meters, durations and file sizes. */
+  time,
+  [data-numeric] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background-color: hsl(var(--brand) / 0.28);
+    color: inherit;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted-foreground) / 0.28);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--brand) / 0.55);
+    background-clip: padding-box;
+  }
+}
+
+@layer components {
+  /* ------------------------------------------------------------------
+   * Layout
+   * ---------------------------------------------------------------- */
+
+  /*
+   * Full-bleed. Every section on the site is laid out inside this, so the
+   * 1280px cap was the site's width: on a 1440px screen it left 80px of dead
+   * page on each side, and the 40px gutter inside it made that 120px.
+   *
+   * The remaining padding is not spacing — it is the margin that keeps text
+   * and card borders off the edge of the screen. At the mobile end removing
+   * it entirely would put body copy against the bezel.
+   */
+  .container-studio {
+    @apply w-full px-4 sm:px-6 lg:px-8;
+  }
+
+
+  /* ------------------------------------------------------------------
+   * Surfaces
+   * ---------------------------------------------------------------- */
+
+  .surface-card {
+    @apply rounded-2xl border border-paper-border bg-paper-surface shadow-studio
+           dark:border-ink-border dark:bg-ink-surface;
+  }
+
+  .surface-sunken {
+    @apply rounded-2xl border border-paper-border bg-paper-soft
+           dark:border-ink-border dark:bg-ink-soft;
+  }
+
+
+  /* ------------------------------------------------------------------
+   * Type helpers
+   * ---------------------------------------------------------------- */
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 font-mono text-[10px] font-semibold
+           uppercase tracking-[0.2em] text-amber;
+  }
+
+  .heading-xl {
+    @apply font-display text-[2.5rem] font-semibold leading-[0.98]
+           tracking-tightest text-graphite dark:text-mist
+           sm:text-5xl md:text-6xl;
+  }
+
+  .heading-lg {
+    @apply font-display text-[1.9rem] font-semibold leading-[1.05]
+           tracking-[-0.04em] text-graphite dark:text-mist
+           sm:text-4xl lg:text-[2.9rem];
+  }
+
+  .heading-md {
+    @apply font-display text-xl font-semibold tracking-[-0.02em]
+           text-graphite dark:text-mist sm:text-2xl;
+  }
+
+  .body-lead {
+    @apply text-[15px] leading-7 text-graphite-muted dark:text-mist-muted
+           sm:text-base;
+  }
+
+  .text-gradient-brand {
+    background-image: linear-gradient(
+      100deg,
+      hsl(var(--brand-strong)),
+      hsl(var(--brand)) 45%,
+      hsl(var(--iris))
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .dark .text-gradient-brand {
+    background-image: linear-gradient(
+      100deg,
+      hsl(var(--brand)),
+      hsl(var(--brand-soft)) 45%,
+      hsl(var(--iris))
+    );
+  }
+
+  /* ------------------------------------------------------------------
+   * Controls
+   * ---------------------------------------------------------------- */
+
+  /*
+   * Buttons.
+   *
+   * These were floating pills: fully rounded, and every one of them rose off
+   * the page on hover. At small sizes a full pill reads as a tag rather than
+   * a control, and "everything levitates" left nothing to distinguish the
+   * primary action from a secondary one.
+   *
+   * They are squared off now, and the primary action sits on a solid
+   * shadow — a hard edge in the accent's own darkest value rather than a
+   * blur. Hover presses the button INTO that edge and release restores it,
+   * so the feedback is a press instead of a hop. Nothing moves on the page
+   * around it, because the button occupies the same box the whole time.
+   */
+
+  .btn-brand {
+    @apply relative inline-flex select-none items-center justify-center gap-2
+           rounded-lg bg-amber px-5 text-[13px] font-semibold text-white
+           transition-all duration-150 ease-studio
+           hover:translate-y-px hover:brightness-105
+           active:translate-y-[3px]
+           disabled:pointer-events-none disabled:opacity-55;
+    box-shadow: 0 3px 0 0 hsl(var(--brand-deep));
+  }
+
+  .btn-brand:hover {
+    box-shadow: 0 2px 0 0 hsl(var(--brand-deep));
+  }
+
+  .btn-brand:active {
+    box-shadow: 0 0 0 0 hsl(var(--brand-deep));
+  }
+
+  .dark .btn-brand {
+    @apply text-ink;
+  }
+
+  .btn-quiet {
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-lg
+           border border-paper-border bg-transparent px-5 text-[13px]
+           font-semibold text-graphite transition-all duration-150 ease-studio
+           hover:border-amber hover:bg-amber/[0.07] hover:text-amber
+           active:translate-y-px
+           dark:border-ink-border dark:text-mist
+           dark:hover:border-amber dark:hover:bg-amber/[0.09]
+           dark:hover:text-amber;
+  }
+
+  .btn-ghost {
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-lg
+           px-3 text-[13px] font-medium text-graphite-muted
+           transition-colors duration-150 hover:bg-amber/10 hover:text-amber
+           dark:text-mist-muted dark:hover:text-amber;
+  }
+
+  /*
+   * Square-ish icon button — the navbar's theme toggle and the footer's
+   * social links. Replaces the circles those used, which read as avatars.
+   */
+  .btn-icon {
+    @apply inline-flex h-9 w-9 shrink-0 select-none items-center justify-center
+           rounded-lg border border-paper-border text-graphite-muted
+           transition-all duration-150 ease-studio
+           hover:border-amber hover:bg-amber/[0.07] hover:text-amber
+           active:translate-y-px
+           dark:border-ink-border dark:text-mist-muted
+           dark:hover:border-amber dark:hover:bg-amber/[0.09]
+           dark:hover:text-amber;
+  }
+
+  .field-input {
+    @apply h-11 w-full rounded-lg border border-paper-border bg-paper-surface
+           px-4 text-sm text-graphite outline-none transition-all duration-200
+           placeholder:text-graphite-faint
+           hover:border-amber/40
+           focus:border-amber focus:ring-4 focus:ring-amber/10
+           dark:border-ink-border dark:bg-ink-surface dark:text-mist
+           dark:placeholder:text-mist-faint;
+  }
+
+  /* Icon tile used on tool cards, empty states and section headers. */
+  .icon-tile {
+    @apply flex shrink-0 items-center justify-center rounded-lg border
+           border-amber/25 bg-amber/10 text-amber;
+  }
+
+  /* ------------------------------------------------------------------
+   * Ambience
+   * ---------------------------------------------------------------- */
+
+  .aurora {
+    @apply pointer-events-none absolute rounded-full blur-[110px];
+    will-change: transform;
+  }
+
+  /*
+   * Very fine dot field. Sits behind the whole app to give large flat areas
+   * some texture without introducing an image request.
+   */
+  .app-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: radial-gradient(
+      hsl(var(--muted-foreground) / 0.14) 1px,
+      transparent 1px
+    );
+    background-size: 26px 26px;
+    mask-image: radial-gradient(
+      ellipse 90% 60% at 50% 0%,
+      #000 0%,
+      transparent 75%
+    );
+    -webkit-mask-image: radial-gradient(
+      ellipse 90% 60% at 50% 0%,
+      #000 0%,
+      transparent 75%
+    );
+  }
+}
+
+@layer utilities {
+  /*
+   * Hides the scrollbar while keeping the element scrollable.
+   * Used on the tools category nav and other horizontal scroll rows.
+   */
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+
+  .mask-fade-b {
+    mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+  }
+
+  /*
+   * Dark mode inverts the solid brand fill.
+   *
+   * On paper the brand fill is a deep olive-lime and carries white text. On
+   * ink it is the full-strength neon, where white text lands at about 2:1 —
+   * so the ~90 tool-page buttons written as `bg-orange-500 text-white` get
+   * their label flipped to ink here rather than in 90 files. Specificity
+   * (0,3,0) beats the plain `.text-white` utility in the same layer.
+   */
+  .dark .bg-orange-500.text-white,
+  .dark .bg-orange-600.text-white,
+  .dark .bg-orange-400.text-white,
+  .dark .bg-amber.text-white {
+    color: hsl(var(--background));
+  }
+
+  .glass {
+    @apply border border-paper-border/70 bg-paper/80 backdrop-blur-xl
+           dark:border-ink-border/70 dark:bg-ink/75;
+  }
+
+  /* Staggered reveal without pulling framer-motion into a server component. */
+  .stagger > * {
+    animation: fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .stagger > *:nth-child(1) { animation-delay: 0.02s; }
+  .stagger > *:nth-child(2) { animation-delay: 0.06s; }
+  .stagger > *:nth-child(3) { animation-delay: 0.1s; }
+  .stagger > *:nth-child(4) { animation-delay: 0.14s; }
+  .stagger > *:nth-child(5) { animation-delay: 0.18s; }
+  .stagger > *:nth-child(6) { animation-delay: 0.22s; }
+  .stagger > *:nth-child(7) { animation-delay: 0.26s; }
+  .stagger > *:nth-child(8) { animation-delay: 0.3s; }
+}
