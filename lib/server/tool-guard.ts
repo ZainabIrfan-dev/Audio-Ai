@@ -23,7 +23,30 @@ export interface ToolAccess {
     usage: UsageStatus;
 }
 
+/**
+ * TEMPORARY LOCAL-ONLY BYPASS — remove once Firebase is configured.
+ *
+ * Firebase isn't set up in this environment yet, so guardToolRun() would
+ * otherwise 401 on every request. This lets tool routes be tested locally
+ * without touching real auth logic.
+ *
+ * Double-gated on purpose: NODE_ENV !== "production" AND an explicit flag,
+ * so this can never fire in a real deployment even if the env var is left
+ * set by accident. Next.js always sets NODE_ENV=production for `next build`
+ * / `next start`, so this is inert outside `next dev`.
+ */
+const DEV_BYPASS_ENABLED =
+    process.env.NODE_ENV !== "production" &&
+    process.env.DEV_SKIP_AUTH === "true";
+
 export async function guardToolRun(): Promise<NextResponse | ToolAccess> {
+    if (DEV_BYPASS_ENABLED) {
+        return {
+            uid: "dev-local-user",
+            usage: { used: 0, limit: 999, remaining: 999, plan: "free" },
+        };
+    }
+
     const user = await getSessionUser();
 
     if (!user) {

@@ -208,7 +208,26 @@ async function waitForCompletion(uuid: string): Promise<AuphonicProductionDetail
 }
 
 async function downloadOutput(url: string): Promise<Buffer> {
-    const response = await fetch(url, { headers: authHeaders() });
+    // Auphonic's download endpoint does NOT accept API-key auth via the
+    // Authorization header (unlike every other endpoint in this file) —
+    // it needs the key as a `bearer_token` query param instead. Sending
+    // it as a header here was silently failing: the request would
+    // redirect / fall through to an unauthenticated response, which
+    // isn't an empty buffer (so the route's empty-buffer guard never
+    // fires) but also isn't valid MP3 audio.
+    // https://auphonic.com/help/api/query.html#download-result-media-files
+    const key = process.env.AUPHONIC_API_KEY?.trim();
+    if (!key) {
+        throw new MediaError(
+            "The AI Audio Enhancer isn't configured yet. Set the AUPHONIC_API_KEY environment variable and redeploy.",
+            501
+        );
+    }
+
+    const authedUrl = new URL(url);
+    authedUrl.searchParams.set("bearer_token", key);
+
+    const response = await fetch(authedUrl.toString());
     await assertOk(response, "download the enhanced audio");
 
     const arrayBuffer = await response.arrayBuffer();
