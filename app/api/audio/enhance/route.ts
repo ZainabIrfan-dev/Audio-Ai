@@ -129,11 +129,20 @@ export async function POST(request: NextRequest) {
     // fileResponse() in lib/server/media.ts only accepts contentType and
     // downloadName, so this mirrors it rather than changing that shared
     // helper that every other tool route also depends on.
+    // NOTE: deliberately no Content-Disposition: attachment header here.
+    // This response is consumed by the frontend's own `fetch()` call and
+    // turned into a blob in JS — it's never a real browser-level download,
+    // and the actual "save to disk" step happens later, client-side, when
+    // the user clicks Download. Marking this response "attachment" was
+    // making download-manager browser extensions (e.g. IDM's "Advanced
+    // Browser Integration", which watches ALL network traffic for
+    // attachment-style responses, not just clicks) grab it and try to
+    // re-request this URL themselves. Since they can only replay it as a
+    // GET and this route only implements POST, that always failed with a
+    // 405 — which is what IDM's "same file requested twice" error dialog
+    // was actually reporting.
     const headers: Record<string, string> = {
       "Content-Type": "audio/mpeg",
-      "Content-Disposition": `attachment; filename="${encodeURIComponent(
-        `${upload.baseName}-enhanced.mp3`
-      )}"`,
       "Content-Length": String(enhancedBuffer.length),
       "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",

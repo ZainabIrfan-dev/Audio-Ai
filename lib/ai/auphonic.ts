@@ -55,20 +55,61 @@ export interface EnhanceOptions {
 }
 
 /**
- * Maps the four UI toggles onto Auphonic's "algorithms" production field.
- * Leveler + loudness normalization stay on unconditionally — they're what
- * makes the "AI enhanced" result actually sound mastered rather than just
- * cleaned up.
+ * Maps the four UI toggles onto Auphonic's *real* "algorithms" production
+ * parameters. Leveler + loudness normalization stay on unconditionally —
+ * they're what makes the "AI enhanced" result actually sound mastered
+ * rather than just cleaned up.
+ *
+ * IMPORTANT: Auphonic's AI voice restoration ("speech isolation") is not
+ * an independent flag — it's one of the possible *methods* for the
+ * `denoise` algorithm (`denoisemethod: "speech_isolation"`). A previous
+ * version of this function sent a standalone `speechisolation: true/false`
+ * key, which isn't a real Auphonic parameter — their API silently ignores
+ * unknown keys rather than erroring, so the "Voice Clarity" toggle never
+ * actually changed anything about the processing that ran.
+ *
+ * Likewise `crossgate` is a MULTITRACK-only per-track parameter (it
+ * reduces bleed between multiple simultaneous mic tracks) — meaningless
+ * for the single uploaded file we always send, and was also silently
+ * ignored. The real singletrack equivalent of "tighten up roomy/echoey
+ * recordings" is `deverbamount`, which (like debreath) requires a
+ * non-"classic" denoisemethod to have any effect.
+ *
+ * https://auphonic.com/help/api/details.html
  */
-function buildAlgorithms(options: EnhanceOptions): Record<string, boolean> {
+function buildAlgorithms(options: EnhanceOptions): Record<string, boolean | number | string> {
+    const wantsDenoise = options.noiseReduction || options.voiceClarity || options.echoReduction;
+
+    // Pick the strongest denoise method actually needed: speech_isolation
+    // (Auphonic's AI voice-restoration model) if Voice Clarity is on,
+    // otherwise "dynamic" if de-reverb is needed (deverbamount requires a
+    // non-classic method), otherwise the classic default.
+    let denoisemethod: "classic" | "dynamic" | "speech_isolation" = "classic";
+    if (options.voiceClarity) {
+        denoisemethod = "speech_isolation";
+    } else if (options.echoReduction) {
+        denoisemethod = "dynamic";
+    }
+
     return {
         leveler: true,
         normloudness: true,
-        denoise: options.noiseReduction,
-        // Auphonic's speech-isolation / voice-clarity algorithm.
-        speechisolation: options.voiceClarity,
-        crossgate: options.echoReduction,
-        hipfilter: options.humReduction,
+
+        denoise: wantsDenoise,
+        denoisemethod,
+        denoiseamount: wantsDenoise ? 0 : -1, // 0 = auto/full strength, -1 = off
+
+        // De-reverb: only takes effect with a non-"classic" denoisemethod,
+        // which is guaranteed above whenever echoReduction is on.
+        deverbamount: options.echoReduction ? 12 : -1,
+
+        // Mains hum removal (0 = auto-detect 50/60 Hz) plus a high-pass
+        // filter pass for low rumble/wind — both driven by the single
+        // "Hum / Wind Reduction" toggle in the UI.
+        dehum: 0,
+        dehumamount: options.humReduction ? 0 : -1,
+        filtering: options.humReduction,
+        filtermethod: options.humReduction ? "hipfilter" : "off",
     };
 }
 
@@ -115,7 +156,7 @@ const STATUS_INCOMPLETE = 9;
 
 async function createProduction(
     filename: string,
-    algorithms: Record<string, boolean>
+    algorithms: Record<string, boolean | number | string>
 ): Promise<string> {
     const response = await fetch(`${API_BASE}/productions.json`, {
         method: "POST",
@@ -230,8 +271,46 @@ async function downloadOutput(url: string): Promise<Buffer> {
     const response = await fetch(authedUrl.toString());
     await assertOk(response, "download the enhanced audio");
 
+    const contentType = response.headers.get("content-type") ?? "";
     const arrayBuffer = await response.arrayBuffer();
-    return Buffer.from(arrayBuffer);
+    const buffer = Buffer.from(arrayBuffer);
+
+    // assertOk only catches non-2xx responses. It's possible to get a 200
+    // back that ISN'T the mp3 — e.g. if `bearer_token` gets dropped on a
+    // redirect hop, or Auphonic serves an HTML/JSON error page with a 200
+    // status. Previously that buffer was returned as-is and the route
+    // labeled it "audio/mpeg" no matter what, so the browser would silently
+    // receive a non-empty file that isn't actually playable audio (shows
+    // 00:00 duration, no sound). Verify it's really MP3 data before
+    // trusting it, and fail loudly with the real payload if not.
+    if (!isLikelyMp3(buffer) || !contentType.toLowerCase().includes("audio")) {
+        const preview = buffer
+            .subarray(0, 300)
+            .toString("utf8")
+            .replace(/\s+/g, " ")
+            .trim();
+        throw new MediaError(
+            `AI enhancement service returned an unexpected response instead of audio (content-type "${
+                contentType || "unknown"
+            }").${preview ? ` Response started with: ${preview.slice(0, 200)}` : ""}`,
+            502
+        );
+    }
+
+    return buffer;
+}
+
+// Cheap sniff for real MP3 data: either an ID3v2 tag header or a valid
+// MPEG frame sync (11 set bits) at the start of the file. Good enough to
+// tell "this is audio" apart from an HTML/JSON error page.
+function isLikelyMp3(buffer: Buffer): boolean {
+    if (buffer.length < 4) return false;
+    const b0 = buffer[0] ?? 0;
+    const b1 = buffer[1] ?? 0;
+    const b2 = buffer[2] ?? 0;
+    if (b0 === 0x49 && b1 === 0x44 && b2 === 0x33) return true; // "ID3"
+    if (b0 === 0xff && (b1 & 0xe0) === 0xe0) return true; // frame sync
+    return false;
 }
 
 /* ===================================================== */

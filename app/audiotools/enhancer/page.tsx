@@ -23,6 +23,36 @@ import {
   Waves as WavesIcon,
 } from "lucide-react";
 
+// Minimal typing for the File System Access API (Chromium-only, not yet in
+// TS's default DOM lib). Used by handleDownload below to skip the browser's
+// Downloads manager entirely — see the comment there for why.
+interface SaveFilePickerType {
+  description?: string;
+  accept: Record<string, string[]>;
+}
+
+interface SaveFilePickerOptions {
+  suggestedName?: string;
+  types?: SaveFilePickerType[];
+}
+
+interface FileSystemWritableFileStream {
+  write(data: Blob): Promise<void>;
+  close(): Promise<void>;
+}
+
+interface FileSystemFileHandle {
+  createWritable(): Promise<FileSystemWritableFileStream>;
+}
+
+declare global {
+  interface Window {
+    showSaveFilePicker?: (
+      options?: SaveFilePickerOptions
+    ) => Promise<FileSystemFileHandle>;
+  }
+}
+
 const MAX_FILE_SIZE = 500 * 1024 * 1024; // matches server MAX_VIDEO_BYTES ceiling
 
 const ACCEPTED_EXTENSIONS = [
@@ -105,18 +135,54 @@ function CompactPlayer({
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
+
+    // Reset immediately when the source changes so a stale duration/time
+    // from a previous track never lingers on screen.
+    setDuration(0);
+    setCurrentTime(0);
+    setIsPlaying(false);
+
     const handleTime = () => setCurrentTime(audio.currentTime);
     const handleEnded = () => setIsPlaying(false);
-    const handleMeta = () => {
-      if (Number.isFinite(audio.duration)) setDuration(audio.duration);
+
+    const applyDuration = () => {
+      if (Number.isFinite(audio.duration)) {
+        setDuration(audio.duration);
+        return true;
+      }
+      return false;
     };
+
+    const handleDurationChange = () => {
+      applyDuration();
+    };
+
+    const handleMeta = () => {
+      // Blob URLs for server-generated MP3s (no accurate duration header
+      // in the stream) often report `Infinity` here in Chrome/Firefox.
+      // Force the browser to index the whole file by seeking near the
+      // end; it then fires `durationchange` with the real, finite value.
+      if (!applyDuration()) {
+        const resumeAt = audio.currentTime;
+        audio.currentTime = 1e101;
+        const handleSeekedForDuration = () => {
+          audio.removeEventListener("seeked", handleSeekedForDuration);
+          applyDuration();
+          audio.currentTime = resumeAt;
+        };
+        audio.addEventListener("seeked", handleSeekedForDuration);
+      }
+    };
+
     audio.addEventListener("timeupdate", handleTime);
     audio.addEventListener("ended", handleEnded);
     audio.addEventListener("loadedmetadata", handleMeta);
+    audio.addEventListener("durationchange", handleDurationChange);
     return () => {
       audio.removeEventListener("timeupdate", handleTime);
       audio.removeEventListener("ended", handleEnded);
       audio.removeEventListener("loadedmetadata", handleMeta);
+      audio.removeEventListener("durationchange", handleDurationChange);
     };
   }, [src]);
 
@@ -324,11 +390,44 @@ export default function AiAudioEnhancerPage() {
     }
   };
 
-  const handleDownload = () => {
-    if (!enhancedUrl) return;
+  const handleDownload = async () => {
     const trimmedName = fileName.trim();
     const finalName = trimmedName || "audio-enhanced.mp3";
 
+    // Prefer the File System Access API when the browser supports it
+    // (Chrome, Edge, and other Chromium browsers). It writes the file
+    // straight to disk through a native save dialog and never touches the
+    // browser's Downloads manager — which is specifically what IDM's
+    // "Advanced Browser Integration" hooks into via chrome.downloads. A
+    // blob: URL "downloaded" through the classic <a download> + click()
+    // trick still fires a Downloads-manager event that IDM tries to grab
+    // and re-request, which fails because blob: URLs only exist inside
+    // this page (hence IDM's "same file requested twice" error). Going
+    // through showSaveFilePicker sidesteps that path completely.
+    if (enhancedBlob && window.showSaveFilePicker) {
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: finalName,
+          types: [
+            {
+              description: "MP3 audio",
+              accept: { "audio/mpeg": [".mp3"] },
+            },
+          ],
+        });
+        const writable = await handle.createWritable();
+        await writable.write(enhancedBlob);
+        await writable.close();
+        return;
+      } catch (err) {
+        // User cancelled the native picker — don't fall back, they chose
+        // not to save. Any other failure (unsupported context, etc.)
+        // falls through to the classic download below.
+        if (err instanceof DOMException && err.name === "AbortError") return;
+      }
+    }
+
+    if (!enhancedUrl) return;
     const anchor = document.createElement("a");
     anchor.href = enhancedUrl;
     anchor.download = finalName;
